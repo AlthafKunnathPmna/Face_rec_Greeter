@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Recognition Greeter</title>
+    <style>
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+        .container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        img {
+            border: 3px solid #0f0;
+            border-radius: 12px;
+            width: 640px;
+        }
+        .greetings {
+            min-width: 320px;
+        }
+        .card {
+            background: #222;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border: 2px solid #0f0;
+            font-size: 22px;
+        }
+        .buttons button {
+            margin: 5px;
+            padding: 10px 18px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Face Recognition Greeter</h1>
+
+<div class="buttons">
+    <button onclick="setLang('en')">English</button>
+    <button onclick="setLang('ar')">Arabic</button>
+    <button onclick="setLang('ml')">Malayalam</button>
+</div>
+
+<div class="container">
+    <img src="{{ url_for('video') }}">
+    <div class="greetings" id="greetings"></div>
+</div>
+
+<script>
+function setLang(lang) {
+    fetch(`/set_language/${lang}`);
+}
+
+setInterval(() => {
+    fetch("/greetings")
+        .then(res => res.json())
+        .then(data => {
+            const box = document.getElementById("greetings");
+            box.innerHTML = "";
+
+            if (data.length === 0) {
+                box.innerHTML = "<div class='card'>Waiting for faces...</div>";
+                return;
+            }
+
+            data.forEach(item => {
+                box.innerHTML += `<div class="card">${item.greeting}</div>`;
+            });
+        });
+}, 500);
+</script>
+
+</body>
+</html>
